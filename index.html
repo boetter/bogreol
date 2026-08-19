@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reolen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ac:#3a67ad; --ink:#2a231a; --paper:#f2e8d5; --ivory:#fbf6ea;
+  --sec:#5d5340; --muted:#8d8168; --line:#c8b891; --dash:#d5c6a4;
+  --row:#e8dcc0; --track:#eee1c4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;font-size:14.5px}
+a{color:var(--ac);text-decoration-color:#b9c8e2} a:hover{color:#2d5290}
+::selection{background:#e8d9b8}
+@keyframes slideIn{from{transform:translateX(26px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.wrap{max-width:1280px;margin:0 auto;padding:30px 30px 80px}
+
+header{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:flex-end;gap:16px;margin-right:auto}
+.logo{display:flex;gap:3px;align-items:flex-end;height:58px}
+.logo i{display:block;border-radius:2px}
+.word{font-family:Domine,serif;font-weight:700;font-size:58px;line-height:.9;letter-spacing:-.01em}
+.tag{font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--muted);margin-top:8px}
+.seg{display:flex;background:var(--ivory);border:2px solid var(--ink);border-radius:14px;padding:3px;box-shadow:3px 3px 0 var(--ink)}
+.seg button{border:none;cursor:pointer;border-radius:10px;padding:8px 14px;font-family:inherit;font-size:13px;
+  font-weight:700;background:transparent;color:#7a6f58;display:flex;gap:6px;align-items:center}
+.seg button.on{background:var(--ac);color:var(--ivory)}
+.seg button span{font-weight:600;opacity:.55;font-size:11px}
+.seg.ink button.on{background:var(--ink);color:var(--ivory)}
+.stripe{height:7px;border-radius:99px;margin:26px 0 24px;
+  background:repeating-linear-gradient(90deg,#c14b33 0 34px,#dda13d 34px 68px,#537d51 68px 102px,#3f6c8e 102px 136px,#875a80 136px 170px,#d3803f 170px 204px)}
+
+.toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:stretch}
+#q{flex:1;min-width:260px;padding:17px 22px;border-radius:16px;border:2px solid var(--ink);background:var(--ivory);
+  font-family:inherit;font-size:17px;font-weight:500;color:var(--ink);outline:none;box-shadow:4px 4px 0 var(--ink)}
+#q:focus{border-color:var(--ac);box-shadow:4px 4px 0 var(--ac)}
+#sort{padding:12px 14px;border-radius:16px;border:2px solid var(--ink);background:var(--ivory);font-family:inherit;
+  font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;outline:none;box-shadow:4px 4px 0 var(--ink)}
+.seg.big{border-radius:16px;padding:4px;box-shadow:4px 4px 0 var(--ink)}
+.seg.big button{border-radius:11px;padding:9px 18px;font-size:13.5px}
+
+.body{display:flex;gap:30px;margin-top:30px;align-items:flex-start}
+aside{width:204px;flex:0 0 auto;display:flex;flex-direction:column;gap:22px}
+.fh{font-size:11px;font-weight:700;letter-spacing:.14em;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.fh b{width:10px;height:10px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--sec);cursor:pointer;border-radius:999px;
+  padding:5px 11px;font-family:inherit;font-size:12.5px;font-weight:600;display:flex;gap:5px;align-items:center}
+.chip:hover{transform:rotate(-1.5deg)}
+.chip.on{background:var(--ac);color:var(--ivory);border-color:var(--ink)}
+.chip s{text-decoration:none;font-size:11px;color:#a89e8a}
+.chip.on s{color:rgba(251,246,234,.75)}
+.linkbtn{border:none;background:none;cursor:pointer;color:var(--ac);font-family:inherit;font-size:13px;font-weight:700;text-align:left;padding:0}
+.foot{border-top:2px dashed var(--dash);padding-top:14px;font-size:11px;color:var(--muted);line-height:1.65}
+.foot code{font-family:ui-monospace,monospace;background:#e9dcc0;padding:1px 5px;border-radius:4px}
+main{flex:1;min-width:0}
+.rline{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:14px}
+
+.group{margin-bottom:38px}
+.ghead{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.ghead h2{margin:0;font-family:Domine,serif;font-size:26px;font-weight:700}
+.badge{font-size:11px;font-weight:700;background:var(--ink);color:var(--ivory);border-radius:999px;padding:4px 10px;transform:rotate(-2deg)}
+.shelf{display:flex;flex-wrap:wrap;gap:14px 8px;padding:16px 22px 34px;background-position:0 16px;
+  background:repeating-linear-gradient(to bottom,transparent 0 230px,#b9885a 230px 241px,#8c5f33 241px 243px,rgba(60,40,20,.22) 243px 246px,transparent 246px 247px)}
+.slot{height:216px;display:flex;align-items:flex-end;position:relative;flex:0 0 auto;cursor:pointer}
+.spine{width:100%;border-radius:3px 4px 2px 2px;box-shadow:0 2px 0 rgba(60,40,20,.3);display:flex;align-items:center;
+  justify-content:center;overflow:hidden;position:relative;transform-origin:bottom left;transition:transform .16s ease,box-shadow .16s ease;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.32),rgba(255,255,255,0) 26%,rgba(0,0,0,0) 70%,rgba(0,0,0,.32))}
+.slot:hover .spine{transform:translateY(-11px) rotate(0deg)!important;box-shadow:0 14px 16px -7px rgba(60,40,20,.55)}
+.spine span{writing-mode:vertical-rl;color:#f8f2e3;white-space:nowrap;overflow:hidden;max-height:80%}
+.band{position:absolute;left:3px;right:3px;height:2px;background:rgba(248,242,227,.8);border-radius:2px}
+.dot{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:8px;height:8px;border:1.5px solid rgba(248,242,227,.85);border-radius:99px}
+.lent{position:absolute;top:2px;left:50%;transform:translateX(-50%) rotate(-6deg);background:var(--ivory);border:1.5px solid var(--ink);
+  color:#8a5a2c;font-size:8px;font-weight:700;letter-spacing:.06em;line-height:1;padding:3px 5px;border-radius:3px;z-index:2}
+
+.card{background:var(--ivory);border:2px solid var(--ink);border-radius:16px;overflow-x:auto;box-shadow:5px 5px 0 var(--ink)}
+.tbl{min-width:880px}
+.tr{display:grid;grid-template-columns:14px minmax(210px,2.3fr) minmax(110px,1.1fr) 44px 74px 102px 100px 96px;gap:12px;align-items:center;padding:13px 18px}
+.thead{padding:12px 18px;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--muted);border-bottom:2px solid var(--ink)}
+.trow{border-bottom:1px solid var(--row);cursor:pointer;transition:transform .1s}
+.trow:hover{background:#f6eeda;transform:translateX(4px)}
+.tbar{width:8px;height:32px;border-radius:2px;transform:rotate(-4deg)}
+.ttl{font-family:Domine,serif;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell{font-size:12.5px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;border:1.5px solid}
+.stars{font-size:13px;color:#d9a13d;letter-spacing:1px;white-space:nowrap}
+.stars em{color:#b06a3c;font-size:11.5px;letter-spacing:0;margin-left:6px;font-weight:600;font-style:normal}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:20px}
+.scard{background:var(--ivory);border:2px solid var(--ink);border-radius:16px;padding:22px;box-shadow:5px 5px 0 var(--ink)}
+.scard.dark{background:var(--ink);color:var(--ivory);box-shadow:5px 5px 0 rgba(42,35,26,.25)}
+.slabel{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--muted)}
+.scard.dark .slabel{color:#b8a888}
+.big{font-family:Domine,serif;font-size:56px;font-weight:700;margin-top:4px;line-height:1}
+.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;margin-top:18px;border:1.5px solid var(--ink)}
+.scard.dark .bar{border-color:rgba(251,246,234,.25)}
+.legend{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--sec)}
+.legend b{width:11px;height:11px;border-radius:3px;transform:rotate(-4deg);display:block}
+.legend s{text-decoration:none;margin-left:auto;font-weight:700;color:var(--ink);font-family:Domine,serif}
+.track{height:10px;background:var(--track);border-radius:999px}
+.track i{display:block;height:10px;border-radius:999px}
+.rank{font-family:Domine,serif;font-weight:700;color:var(--ivory);background:var(--ink);font-size:11px;width:20px;height:20px;
+  border-radius:99px;display:flex;align-items:center;justify-content:center;transform:rotate(-4deg);flex:0 0 auto}
+
+.empty{background:var(--ivory);border:2px dashed var(--line);border-radius:16px;padding:50px;text-align:center}
+.backdrop{position:fixed;inset:0;background:rgba(42,35,26,.4);z-index:40;animation:fade .2s ease}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(412px,94vw);background:var(--ivory);border-left:2px solid var(--ink);
+  z-index:41;overflow-y:auto;box-shadow:-18px 0 44px rgba(42,35,26,.3);animation:slideIn .22s ease}
+.dhead{padding:30px 24px;position:relative;border-bottom:2px solid var(--ink);
+  background-image:linear-gradient(160deg,rgba(255,255,255,.16),rgba(0,0,0,.2))}
+.dclose{position:absolute;top:14px;right:14px;border:2px solid var(--ink);cursor:pointer;background:var(--ivory);
+  color:var(--ink);width:32px;height:32px;border-radius:999px;font-size:14px;font-weight:700;line-height:1}
+.dcover{margin:0 auto;width:138px;height:194px;background-size:cover;background-position:center;border:3px solid var(--ivory);
+  border-radius:4px;box-shadow:6px 6px 0 rgba(42,35,26,.55)}
+.dfake{margin:0 auto;width:138px;min-height:190px;border:3px solid var(--ivory);border-radius:4px 12px 12px 4px;
+  box-shadow:6px 6px 0 rgba(42,35,26,.55);display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;padding:16px 12px;gap:8px;transform:rotate(-2deg);
+  background-image:linear-gradient(105deg,rgba(255,255,255,.25),rgba(255,255,255,0) 40%)}
+.dbody{padding:22px 24px 36px}
+.dbody h2{margin:0;font-family:Domine,serif;font-size:23px;font-weight:700;line-height:1.2}
+.dlabel{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--muted);margin:20px 0 8px}
+.star{font-size:25px;cursor:pointer;line-height:1}
+.loanbox{border:2px dashed var(--line);border-radius:12px;padding:13px;margin-top:8px}
+.inp{width:100%;padding:9px 11px;border-radius:9px;border:2px solid var(--ink);background:var(--ivory);
+  font-family:inherit;font-size:13.5px;color:var(--ink);outline:none}
+.btn{border:2px solid var(--ink);cursor:pointer;background:var(--ac);color:var(--ivory);border-radius:12px;
+  padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;box-shadow:3px 3px 0 var(--ink)}
+.btn.plain{background:var(--ivory);color:var(--ink)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13px;margin-top:14px}
+.meta dt{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;padding-top:2px}
+.meta dd{margin:0;color:var(--sec)}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:var(--ivory);border-top:2px solid var(--ink);padding:10px 22px;z-index:30}
+.savebar .in{max-width:1280px;margin:0 auto;display:flex;gap:12px;align-items:center;font-size:13px;font-weight:600}
+dialog{border:2px solid var(--ink);border-radius:16px;background:var(--ivory);max-width:760px;width:92vw;padding:0;box-shadow:9px 9px 0 var(--ink)}
+dialog::backdrop{background:rgba(42,35,26,.45)}
+dialog pre{margin:0;padding:18px 20px;max-height:56vh;overflow:auto;white-space:pre-wrap;
+  font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;background:#fff}
+@media(max-width:860px){.body{flex-direction:column}aside{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <i style="width:11px;height:44px;background:#c14b33;transform:rotate(-8deg);transform-origin:bottom left"></i>
+        <i style="width:13px;height:56px;background:#dda13d"></i>
+        <i style="width:10px;height:38px;background:#3f6c8e"></i>
+        <i style="width:12px;height:50px;background:#537d51;transform:rotate(7deg);transform-origin:bottom right"></i>
+      </div>
+      <div>
+        <div class="word">Reolen</div>
+        <div class="tag" id="tagline">FÆLLES BOGSAMLING</div>
+      </div>
+    </div>
+    <div style="padding-bottom:4px"><div class="seg" id="locSeg"></div></div>
+  </header>
+
+  <div class="stripe"></div>
+
+  <div class="toolbar">
+    <input id="q" placeholder="Find en bog … titel, forfatter, genre, ISBN, hvad som helst" autocomplete="off">
+    <select id="sort">
+      <option value="titel">Titel A–Å</option>
+      <option value="forfatter">Forfatter</option>
+      <option value="nyeste">Nyeste først</option>
+      <option value="aeldste">Ældste først</option>
+      <option value="rating">Bedst bedømt</option>
+      <option value="tilfojet">Senest tilføjet</option>
+    </select>
+    <div class="seg big ink" id="viewSeg"></div>
+  </div>
+
+  <div class="body">
+    <aside id="side"></aside>
+    <main id="main"></main>
+  </div>
+</div>
+
+<div id="drawer"></div>
+
+<div class="savebar" id="savebar" hidden><div class="in">
+  <span id="saveinfo"></span>
+  <span style="flex:1"></span>
+  <button class="btn plain" id="undoAll">Fortryd alle</button>
+  <button class="btn" id="exportBtn">Eksportér til books.json</button>
+</div></div>
+
+<dialog id="dlg">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:2px solid var(--ink)">
+    <h3 style="margin:0;font-family:Domine,serif;font-size:20px">Jeres ændringer</h3>
+    <button class="btn plain" id="dlgClose">Luk</button>
+  </div>
+  <pre id="out"></pre>
+  <div style="padding:14px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:2px solid var(--ink)">
+    <button class="btn" id="copyBtn">Kopiér</button>
+    <button class="btn plain" id="dlBtn">Hent som .json</button>
+    <span style="font-size:12.5px;color:var(--muted)">Giv den til din agent, som skriver felterne ind i books.json.</span>
+  </div>
+</dialog>
+
+<script>
+const INK="#2a231a", IVORY="#fbf6ea", AC="#3a67ad";
+const PAL=["#c14b33","#dda13d","#537d51","#3f6c8e","#875a80","#ad3b36","#d3803f","#75884a","#3d5876","#a05747","#7d6b9e","#3e7d78"];
+const SMETA={"læst":["Læst","#537d51"],"læser":["Læser nu",AC],"kø":["Vil læse","#c67a35"],"ulæst":["Ulæst","#8b8577"]};
+const OWNED=["status","readBy","rating","notes","loan"];
+const LSKEY="reolen-brugerfelter-v1";
+
+let S={books:[],residents:["Jacob","Marie","Alfred","Hugo"],locations:["Valby","Sommerhus"],updated:"",
+  error:"",query:"",view:"reol",loc:"Alle",fGenres:[],fLangs:[],fStatus:[],fReadBy:[],loanedOnly:false,
+  sort:"titel",selectedId:null,loanName:""};
+let EDITS=load();
+
+function load(){ try{ return JSON.parse(localStorage.getItem(LSKEY)||"{}")||{}; }catch(_){ return {}; } }
+function stash(){ try{ localStorage.setItem(LSKEY,JSON.stringify(EDITS)); }catch(_){} }
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function hash(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h}
+function fmtDate(iso){if(!iso)return "–";const d=new Date(iso);return isNaN(d)?"–":d.toLocaleDateString("da-DK",{day:"numeric",month:"long",year:"numeric"})}
+
+// en bog som den ser ud med familiens egne rettelser lagt ovenpå
+function view(b){ const e=EDITS[b.id]; return e ? {...b, ...e} : b; }
+function setOwned(id,patch){
+  const e=EDITS[id]||{}; const base=S.books.find(b=>b.id===id);
+  Object.assign(e,patch);
+  for(const k of Object.keys(e)) if(JSON.stringify(e[k])===JSON.stringify(base[k])) delete e[k];
+  if(Object.keys(e).length) EDITS[id]=e; else delete EDITS[id];
+  stash(); render();
+}
+
+fetch("./books.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+  .then(d=>{S.books=d.books||[];S.residents=d.residents||S.residents;S.locations=d.locations||S.locations;S.updated=d.updated||"";render()})
+  .catch(e=>{S.error="Kunne ikke læse books.json — "+e.message;render()});
+
+function derive(){
+  const toks=S.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const hay=b=>[b.title,(b.authors||[]).join(" "),b.description,(b.genres||[]).join(" "),b.publisher,b.isbn,b.notes,b.language,b.location,b.loan?b.loan.to:""].join(" ").toLowerCase();
+  const all=S.books.map(view);
+  const base=all.filter(b=>(S.loc==="Alle"||b.location===S.loc)&&toks.every(t=>hay(b).includes(t)));
+  const filtered=base.filter(b=>
+    (!S.fGenres.length||(b.genres||[]).some(g=>S.fGenres.includes(g)))&&
+    (!S.fLangs.length||S.fLangs.includes(b.language))&&
+    (!S.fStatus.length||S.fStatus.includes(b.status))&&
+    (!S.fReadBy.length||(b.readBy||[]).some(r=>S.fReadBy.includes(r)))&&
+    (!S.loanedOnly||b.loan));
+  const cmp={titel:(a,b)=>a.title.localeCompare(b.title,"da"),
+    forfatter:(a,b)=>((a.authors||[])[0]||"").localeCompare((b.authors||[])[0]||"","da"),
+    nyeste:(a,b)=>(b.year||0)-(a.year||0),aeldste:(a,b)=>(a.year||0)-(b.year||0),
+    rating:(a,b)=>(b.rating||0)-(a.rating||0),tilfojet:(a,b)=>(b.added||"").localeCompare(a.added||"")}[S.sort];
+  return {all,base,sorted:[...filtered].sort(cmp),toks};
+}
+
+function chipHTML(label,count,on,act){
+  return `<button class="chip${on?" on":""}" data-act="${act}">${esc(label)}${count==null?"":`<s>${count}</s>`}</button>`;
+}
+
+function render(){
+  const {all,base,sorted,toks}=derive();
+  document.getElementById("tagline").textContent="FÆLLES BOGSAMLING · "+S.residents.join(", ").replace(/, ([^,]*)$/," & $1").toUpperCase();
+
+  // lokation + visning
+  document.getElementById("locSeg").innerHTML=["Alle",...S.locations].map(l=>{
+    const n=l==="Alle"?S.books.length:S.books.filter(b=>b.location===l).length;
+    return `<button class="${S.loc===l?"on":""}" data-act="loc:${l}">${l}<span>${n}</span></button>`}).join("");
+  document.getElementById("viewSeg").innerHTML=[["reol","Reol"],["liste","Liste"],["stats","Statistik"]]
+    .map(([k,l])=>`<button class="${S.view===k?"on":""}" data-act="view:${k}">${l}</button>`).join("");
+  document.getElementById("q").value=S.query;
+  document.getElementById("sort").value=S.sort;
+
+  // facetter
+  const side=document.getElementById("side");
+  if(S.view==="stats"){ side.innerHTML=""; side.style.display="none"; }
+  else{
+    side.style.display="";
+    const cnt=fn=>base.filter(fn).length;
+    const genres=[...new Set(all.flatMap(b=>b.genres||[]))]
+      .map(g=>({g,n:cnt(b=>(b.genres||[]).includes(g))})).sort((a,b)=>b.n-a.n).slice(0,14);
+    const langs=[...new Set(all.map(b=>b.language))].filter(Boolean);
+    const hasF=!!(toks.length||S.fGenres.length||S.fLangs.length||S.fStatus.length||S.fReadBy.length||S.loanedOnly);
+    side.innerHTML=`
+      <div><div class="fh"><b style="background:#537d51;border-radius:3px;transform:rotate(8deg)"></b>STATUS</div>
+        <div class="chips">${Object.keys(SMETA).map(k=>chipHTML(SMETA[k][0],cnt(b=>b.status===k),S.fStatus.includes(k),"fStatus:"+k)).join("")}</div></div>
+      <div><div class="fh"><b style="background:#c14b33;border-radius:99px"></b>GENRE</div>
+        <div class="chips">${genres.map(x=>chipHTML(x.g,x.n,S.fGenres.includes(x.g),"fGenres:"+x.g)).join("")}</div></div>
+      <div><div class="fh"><b style="background:#dda13d;border-radius:3px;transform:rotate(-10deg)"></b>SPROG</div>
+        <div class="chips">${langs.map(l=>chipHTML(l,cnt(b=>b.language===l),S.fLangs.includes(l),"fLangs:"+l)).join("")}</div></div>
+      <div><div class="fh"><b style="background:#3f6c8e;border-radius:99px 99px 3px 3px"></b>LÆST AF</div>
+        <div class="chips">${S.residents.map(r=>chipHTML(r,cnt(b=>(b.readBy||[]).includes(r)),S.fReadBy.includes(r),"fReadBy:"+r)).join("")}</div></div>
+      <div><div class="fh"><b style="background:#875a80;border-radius:3px;transform:rotate(14deg)"></b>UDLÅN</div>
+        <div class="chips">${chipHTML("Udlånt ude",cnt(b=>!!b.loan),S.loanedOnly,"loaned")}</div></div>
+      ${hasF?`<button class="linkbtn" data-act="reset">Nulstil filtre ✕</button>`:""}
+      <div class="foot">Data: <code>books.json</code> · opdateret ${esc(fmtDate(S.updated))}<br>
+        Skrives af AI-agenten ud fra fotos af hylderne — interfacet læser kun.</div>`;
+  }
+
+  const main=document.getElementById("main");
+  if(S.error){ main.innerHTML=`<div class="card" style="padding:18px;color:#8a4a3a;font-size:13.5px">${esc(S.error)}</div>`; return; }
+  if(!S.books.length){ main.innerHTML=`<div class="rline">Henter reolen …</div>`; return; }
+
+  let html="";
+  if(S.view!=="stats"){
+    const n=sorted.length, t=S.books.length;
+    html+=`<div class="rline">${n===t?`${t} bøger på hylderne`:`${n} af ${t} bøger`}</div>`;
+  }
+
+  if(S.view==="reol"){
+    const names=S.loc==="Alle"?S.locations:[S.loc];
+    const groups=names.map(nm=>({name:nm,books:sorted.filter(b=>b.location===nm)})).filter(g=>g.books.length);
+    html+=groups.map(g=>`<div class="group"><div class="ghead"><h2>${esc(g.name)}</h2>
+      <span class="badge">${g.books.length} ${g.books.length===1?"bog":"bøger"}</span></div>
+      <div class="shelf">${g.books.map(spineHTML).join("")}</div></div>`).join("");
+    if(!groups.length) html+=emptyHTML();
+  }else if(S.view==="liste"){
+    html+= sorted.length ? `<div class="card"><div class="tbl">
+      <div class="tr thead"><span></span><span>TITEL</span><span>GENRE</span><span>ÅR</span><span>SPROG</span><span>STATUS</span><span>LOKATION</span><span>RATING</span></div>
+      ${sorted.map(rowHTML).join("")}</div></div>` : emptyHTML();
+  }else{
+    html+=statsHTML();
+  }
+  main.innerHTML=html;
+  renderDrawer();
+  renderSaveBar();
+}
+
+function spineHTML(b){
+  const hs=hash(b.id+b.title), lean=hs%7===3, sans=hs%3===0;
+  const w=Math.round(Math.max(28,Math.min(60,23+(b.pages||200)/13)));
+  const h=176+hs%5*9;
+  const tf=(lean?"rotate(-6deg) ":"")+"translateY("+(b.status==="læser"?"-10px":"0px")+")";
+  const font=sans?"'Instrument Sans',sans-serif":"Domine,serif";
+  return `<div class="slot" style="width:${w}px" data-open="${b.id}" title="${esc(b.title+" · "+(b.authors||[]).join(", "))}">
+    ${b.loan?`<div class="lent">UDLÅNT</div>`:""}
+    <div class="spine" style="height:${h}px;background-color:${esc(b.color)};transform:${tf}">
+      ${hs%5===1?`<div class="band" style="top:11px"></div><div class="band" style="bottom:13px"></div>`:""}
+      ${hs%5===3?`<div class="dot"></div>`:""}
+      <span style="font-family:${font};font-weight:${sans?700:600};font-size:${sans?"9.5px":(hs%2?"12.5px":"11.5px")};letter-spacing:${sans?".14em":".02em"};text-transform:${sans?"uppercase":"none"}">${esc(b.title)}</span>
+    </div></div>`;
+}
+
+function rowHTML(b){
+  const sm=SMETA[b.status]||SMETA["ulæst"];
+  return `<div class="tr trow" data-open="${b.id}">
+    <div class="tbar" style="background:${esc(b.color)}"></div>
+    <div style="min-width:0"><div class="ttl">${esc(b.title)}</div><div class="sub">${esc((b.authors||[]).join(", "))}</div></div>
+    <div class="cell">${esc((b.genres||[]).join(" · "))}</div>
+    <div class="cell">${b.year||"–"}</div>
+    <div class="cell">${esc(b.language||"")}</div>
+    <div><span class="pill" style="color:${sm[1]};background:${sm[1]}1c;border-color:${sm[1]}77">${sm[0]}</span></div>
+    <div class="cell">${esc(b.location)}</div>
+    <div class="stars">${b.rating?"★".repeat(b.rating)+"☆".repeat(5-b.rating):""}${b.loan?`<em>→ ${esc(b.loan.to)}</em>`:""}</div>
+  </div>`;
+}
+
+function emptyHTML(){
+  return `<div class="empty">
+    <div style="display:flex;gap:4px;justify-content:center;align-items:flex-end;height:44px;margin-bottom:14px">
+      <i style="display:block;width:10px;height:34px;background:#d5c6a4;border-radius:2px;transform:rotate(-10deg);transform-origin:bottom left"></i>
+      <i style="display:block;width:12px;height:42px;background:#c8b891;border-radius:2px"></i>
+      <i style="display:block;width:9px;height:28px;background:#d5c6a4;border-radius:2px;transform:rotate(12deg);transform-origin:bottom right"></i></div>
+    <div style="font-family:Domine,serif;font-size:22px;font-weight:700">Hylden er tom her</div>
+    <div style="font-size:13.5px;color:var(--muted);margin-top:6px">Prøv en bredere søgning, eller
+      <button class="linkbtn" data-act="reset" style="font-size:13.5px">nulstil filtrene</button>.</div></div>`;
+}
+
+function statsHTML(){
+  const all=S.books.map(view), tot=all.length;
+  const pct=(n,d)=>d?Math.round(n/d*100)+"%":"0%";
+  const readC=k=>all.filter(b=>b.status===k).length;
+  const pages=all.reduce((a,b)=>a+(b.pages||0),0);
+  const readPages=all.filter(b=>b.status==="læst").reduce((a,b)=>a+(b.pages||0),0);
+  const valby=all.filter(b=>b.location==="Valby").length;
+  const genres=[...new Set(all.flatMap(b=>b.genres||[]))].map(g=>({label:g,count:all.filter(b=>(b.genres||[]).includes(g)).length}))
+    .sort((a,b)=>b.count-a.count).slice(0,8);
+  const gMax=genres[0]?genres[0].count:1;
+  const langs=[...new Set(all.map(b=>b.language))].filter(Boolean).map(l=>({label:l,count:all.filter(b=>b.language===l).length})).sort((a,b)=>b.count-a.count);
+  const lMax=langs[0]?langs[0].count:1;
+  const ac={};
+  all.filter(b=>b.status==="læst").forEach(b=>(b.authors||[]).forEach(a=>ac[a]=(ac[a]||0)+1));
+  const top=Object.entries(ac).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  return `<div class="stats">
+    <div class="scard dark"><div class="slabel">SAMLINGEN</div>
+      <div class="big">${tot}</div>
+      <div style="font-size:13px;color:#c9bb9d;margin-top:6px">bøger · ${pages.toLocaleString("da-DK")} sider på hylderne</div>
+      <div class="bar"><div style="width:${pct(valby,tot)};background:var(--ac)"></div><div style="flex:1;background:#dda13d"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;color:#c9bb9d;margin-top:8px;font-weight:600">
+        <span>Valby · ${valby}</span><span>Sommerhus · ${tot-valby}</span></div></div>
+
+    <div class="scard"><div class="slabel">LÆST VS. ULÆST</div>
+      <div class="bar">${Object.keys(SMETA).map(k=>`<div style="width:${pct(readC(k),tot)};background:${SMETA[k][1]}"></div>`).join("")}</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
+        ${Object.keys(SMETA).map(k=>`<div class="legend"><b style="background:${SMETA[k][1]}"></b>${SMETA[k][0]}<s>${readC(k)}</s></div>`).join("")}</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:14px;border-top:2px dashed var(--dash);padding-top:12px;font-weight:600">
+        ${readPages.toLocaleString("da-DK")} sider læst · ≈ ${Math.round(readPages/60)} timers læsning</div></div>
+
+    <div class="scard"><div class="slabel" style="margin-bottom:16px">GENRER</div>
+      <div style="display:flex;flex-direction:column;gap:10px">${genres.map((g,i)=>`
+        <div><div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--sec);margin-bottom:4px;font-weight:600">
+          <span>${esc(g.label)}</span><span style="font-family:Domine,serif;font-weight:700;color:var(--ink)">${g.count}</span></div>
+          <div class="track"><i style="width:${pct(g.count,gMax)};background:${PAL[i%PAL.length]}"></i></div></div>`).join("")}</div></div>
+
+    <div class="scard"><div class="slabel" style="margin-bottom:16px">SPROG</div>
+      <div style="display:flex;flex-direction:column;gap:10px">${langs.map((g,i)=>`
+        <div><div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--sec);margin-bottom:4px;font-weight:600">
+          <span>${esc(g.label)}</span><span style="font-family:Domine,serif;font-weight:700;color:var(--ink)">${g.count}</span></div>
+          <div class="track"><i style="width:${pct(g.count,lMax)};background:${PAL[(i+3)%PAL.length]}"></i></div></div>`).join("")}</div></div>
+
+    <div class="scard"><div class="slabel" style="margin-bottom:16px">MEST LÆSTE FORFATTERE</div>
+      ${top.length?`<div style="display:flex;flex-direction:column;gap:10px">${top.map(([n,c],i)=>`
+        <div style="display:flex;align-items:baseline;gap:10px;font-size:13.5px">
+          <span class="rank">${i+1}</span><span style="font-weight:600">${esc(n)}</span>
+          <span style="margin-left:auto;font-size:12px;color:var(--muted)">${c}</span></div>`).join("")}</div>`
+        :`<div style="font-size:13px;color:var(--muted)">Ingen bøger er markeret som læst endnu.</div>`}</div>
+  </div>`;
+}
+
+function renderDrawer(){
+  const host=document.getElementById("drawer");
+  if(!S.selectedId){ host.innerHTML=""; return; }
+  const raw=S.books.find(b=>b.id===S.selectedId); if(!raw){ host.innerHTML=""; return; }
+  const b=view(raw);
+  const meta=[b.year,b.language,b.pages?b.pages+" sider":null].filter(Boolean).join(" · ");
+  const cover=b.cover?`<div class="dcover" style="background-image:url('${esc(b.cover)}')" role="img" aria-label="${esc(b.title)}"></div>`
+    :`<div class="dfake" style="background-color:${esc(b.color)}">
+        <div style="font-family:Domine,serif;font-weight:700;font-size:15.5px;line-height:1.25;color:#f8f2e3">${esc(b.title)}</div>
+        <div style="font-size:10.5px;color:rgba(248,242,227,.9)">${esc((b.authors||[]).join(", "))}</div></div>`;
+  host.innerHTML=`<div class="backdrop" data-act="close"></div>
+  <aside class="drawer">
+    <div class="dhead" style="background-color:${esc(b.color)}">
+      <button class="dclose" data-act="close">✕</button>${cover}</div>
+    <div class="dbody">
+      <h2>${esc(b.title)}</h2>
+      <div style="font-size:14px;color:var(--sec);margin-top:5px;font-weight:600">${esc((b.authors||[]).join(", "))}</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:3px">${esc(meta)}</div>
+
+      <div class="dlabel">STATUS</div>
+      <div class="chips">${Object.keys(SMETA).map(k=>
+        `<button class="chip${b.status===k?" on":""}" data-status="${k}" style="padding:6px 12px;font-weight:700">${SMETA[k][0]}</button>`).join("")}</div>
+
+      <div style="display:flex;gap:30px;margin-top:18px;flex-wrap:wrap">
+        <div><div class="dlabel" style="margin:0 0 5px">VORES RATING</div>
+          <div style="display:flex;gap:3px">${[1,2,3,4,5].map(i=>
+            `<span class="star" data-rate="${i}" style="color:${i<=(b.rating||0)?"#d9a13d":"#cfc0a0"}">${i<=(b.rating||0)?"★":"☆"}</span>`).join("")}</div></div>
+        <div><div class="dlabel" style="margin:0 0 7px">LÆST AF</div>
+          <div class="chips">${S.residents.map(r=>
+            `<button class="chip${(b.readBy||[]).includes(r)?" on":""}" data-readby="${esc(r)}" style="padding:4px 11px">${esc(r)}</button>`).join("")}</div></div>
+      </div>
+
+      <div class="dlabel">UDLÅN</div>
+      <div class="loanbox">${b.loan
+        ? `<div style="font-size:13.5px;font-weight:600;color:var(--sec)">Udlånt til ${esc(b.loan.to)} · ${esc(fmtDate(b.loan.date))}</div>
+           <button class="btn plain" data-act="return" style="margin-top:10px">Afleveret ✓</button>`
+        : `<div style="display:flex;gap:8px;flex-wrap:wrap">
+             <input class="inp" id="loanTo" placeholder="Udlånt til …" value="${esc(S.loanName)}" style="flex:1;min-width:150px">
+             <button class="btn" data-act="lend">Udlån</button></div>`}</div>
+
+      <div class="dlabel">NOTER</div>
+      <textarea class="inp" id="notes" rows="3" placeholder="Fx hvor den kom fra, eller hvem der skal låne den næst">${esc(b.notes||"")}</textarea>
+
+      ${b.description?`<div class="dlabel">BESKRIVELSE</div>
+        <div style="font-size:13.5px;color:var(--sec);line-height:1.6">${esc(b.description)}</div>`:""}
+
+      <dl class="meta">
+        ${b.genres&&b.genres.length?`<dt>Genre</dt><dd>${esc(b.genres.join(" · "))}</dd>`:""}
+        ${b.publisher?`<dt>Forlag</dt><dd>${esc(b.publisher)}</dd>`:""}
+        ${b.isbn?`<dt>ISBN</dt><dd style="font-family:ui-monospace,monospace">${esc(b.isbn)}</dd>`:""}
+        <dt>Lokation</dt><dd>${esc(b.location)}</dd>
+        ${b.copies>1?`<dt>Eksemplarer</dt><dd>${b.copies}</dd>`:""}
+        <dt>Tilføjet</dt><dd>${esc(fmtDate(b.added))}</dd>
+      </dl>
+      ${raw.needsReview?`<div style="margin-top:16px;background:rgba(163,72,50,.09);border-left:3px solid #a34832;padding:9px 12px;border-radius:0 8px 8px 0;font-size:12.5px;color:#6d3325">
+        <b>Agentens forbehold:</b> ${esc(raw.reviewNote||"Denne post er markeret til gennemsyn.")}</div>`:""}
+    </div></aside>`;
+}
+
+function renderSaveBar(){
+  const n=Object.keys(EDITS).length;
+  const bar=document.getElementById("savebar");
+  bar.hidden=!n;
+  document.body.style.paddingBottom=n?"58px":"0";
+  if(n) document.getElementById("saveinfo").textContent=
+    n===1?"1 bog har ændringer, der kun er gemt i denne browser":`${n} bøger har ændringer, der kun er gemt i denne browser`;
+}
+
+function exportText(){
+  const out={_note:"Familiens egne felter. Giv filen til agenten, som skriver dem ind i books.json.",
+    updated:new Date().toISOString().slice(0,10), changes:{}};
+  for(const [id,e] of Object.entries(EDITS)){
+    const b=S.books.find(x=>x.id===id); if(!b) continue;
+    out.changes[id]={title:b.title, ...Object.fromEntries(OWNED.filter(k=>k in e).map(k=>[k,e[k]]))};
+  }
+  return JSON.stringify(out,null,1);
+}
+
+document.addEventListener("click",e=>{
+  const t=e.target;
+  const open=t.closest("[data-open]");
+  if(open){ S.selectedId=open.dataset.open; S.loanName=""; render(); return; }
+  const act=t.closest("[data-act]")?.dataset.act;
+  if(act){
+    if(act==="close"){ S.selectedId=null; render(); return; }
+    if(act==="reset"){ Object.assign(S,{query:"",fGenres:[],fLangs:[],fStatus:[],fReadBy:[],loanedOnly:false}); render(); return; }
+    if(act==="loaned"){ S.loanedOnly=!S.loanedOnly; render(); return; }
+    if(act.startsWith("loc:")){ S.loc=act.slice(4); render(); return; }
+    if(act.startsWith("view:")){ S.view=act.slice(5); render(); return; }
+    const m=act.match(/^(fGenres|fLangs|fStatus|fReadBy):(.*)$/);
+    if(m){ const k=m[1],v=m[2]; S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):[...S[k],v]; render(); return; }
+    if(act==="lend"){
+      const to=(document.getElementById("loanTo")?.value||"").trim();
+      if(to) setOwned(S.selectedId,{loan:{to,date:new Date().toISOString().slice(0,10)}});
+      return;
+    }
+    if(act==="return"){ setOwned(S.selectedId,{loan:null}); return; }
+  }
+  if(t.dataset.status){ setOwned(S.selectedId,{status:t.dataset.status}); return; }
+  if(t.dataset.rate){
+    const b=view(S.books.find(x=>x.id===S.selectedId));
+    const v=+t.dataset.rate; setOwned(S.selectedId,{rating:b.rating===v?0:v}); return;
+  }
+  if(t.dataset.readby){
+    const b=view(S.books.find(x=>x.id===S.selectedId));
+    const r=t.dataset.readby, cur=b.readBy||[];
+    setOwned(S.selectedId,{readBy:cur.includes(r)?cur.filter(x=>x!==r):[...cur,r]}); return;
+  }
+});
+
+let qt;
+document.getElementById("q").addEventListener("input",e=>{
+  S.query=e.target.value; clearTimeout(qt); qt=setTimeout(render,140);
+});
+document.getElementById("sort").addEventListener("change",e=>{S.sort=e.target.value;render()});
+document.addEventListener("change",e=>{
+  if(e.target.id==="notes") setOwned(S.selectedId,{notes:e.target.value});
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.selectedId){S.selectedId=null;render();} });
+
+const dlg=document.getElementById("dlg");
+document.getElementById("exportBtn").onclick=()=>{document.getElementById("out").textContent=exportText();dlg.showModal()};
+document.getElementById("dlgClose").onclick=()=>dlg.close();
+document.getElementById("undoAll").onclick=()=>{ if(confirm("Fortryd alle ændringer i denne browser?")){EDITS={};stash();render();} };
+document.getElementById("copyBtn").onclick=async()=>{
+  const t=exportText();
+  try{ await navigator.clipboard.writeText(t); }
+  catch(_){ const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(__){}ta.remove(); }
+  const b=document.getElementById("copyBtn"); b.textContent="Kopieret ✓"; setTimeout(()=>b.textContent="Kopiér",1600);
+};
+document.getElementById("dlBtn").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([exportText()],{type:"application/json"}));
+  a.download="reolen-brugerfelter.json"; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},0);
+};
+render();
+</script>
+</body>
+</html>
