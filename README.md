@@ -5,6 +5,21 @@
 
 **Bøger tilføjes ikke gennem interfacet.** De kommer ind ved at give Claude et foto af en hylde; skillet i `.claude/skills/reolen/` beskriver processen og ejer værktøjerne til den. Interfacet læser kun `books.json`.
 
+## Første version er ren visning
+`index.html` starter med `const INTERAKTIV = false`. Så er reolen udelukkende til at se på og søge i, og alt der redigerer de familieejede felter er skjult:
+
+| Skjult mens INTERAKTIV er false | Vises i stedet |
+|---|---|
+| Facetterne STATUS, LÆST AF og UDLÅN | Kun GENRE og SPROG |
+| Kolonnerne STATUS og RATING i listen | Titel · genre · år · sprog · lokation |
+| Statistikkortene LÆST VS. ULÆST og MEST LÆSTE FORFATTERE | FORLAG, FLEST BØGER PÅ HYLDEN og UDGIVELSESÅRTIER |
+| Detaljepanelets status, rating, læst af, udlån og noter | Cover, beskrivelse og metadata |
+| Bjælken der gemmer og eksporterer ændringer | — |
+
+Grunden er, at de fem felter er tomme for hele samlingen: alle 621 bøger står som ulæst, ingen er markeret læst af nogen, og intet er udlånt. Facetter og statistik på tomme felter viser kun nuller. De tre erstatningskort bygger på data, der faktisk findes.
+
+Sæt `INTERAKTIV = true` for at få det hele tilbage — koden er der stadig, og resten af dette dokument beskriver den fulde version.
+
 ## About the Design Files
 Filerne her er **designreferencer bygget i HTML** (Design Components: én fil med template + logikklasse). De viser tilsigtet udseende og adfærd — de er IKKE produktionskode. Opgaven er at **genskabe designet i mål-kodebasens miljø** (React/Vue/Svelte e.l.) med dens egne mønstre. Findes der ingen kodebase endnu, vælg selv passende framework (fx React + Vite). `Reolen v2.dc.html` er den gældende version; læs template-markupen for præcise inline-styles.
 
@@ -52,7 +67,7 @@ Dashed kort med tre grå tiltede rygge, "Hylden er tom her" (Domine 22px) + "nul
 - Søgning: live, case-insensitiv, whitespace-tokeniseret AND-match på titel, forfattere, beskrivelse, genrer, forlag, ISBN, noter, sprog, lokation, udlånt-til.
 - Facetter er OR inden for en sektion, AND på tværs. Antal beregnes på lokation+søgning (før egne facetter).
 - Lokationsvælgeren styrer alt undtagen statistik (statistik = hele samlingen).
-- Alle redigeringer i drawer opdaterer øjeblikkeligt (optimistisk) og gemmes i browserens localStorage. En bjælke i bunden viser antal ændringer og kan eksportere dem som JSON, så agenten kan skrive dem ind i books.json. Kun de fem familieejede felter kan redigeres.
+- (Kun når `INTERAKTIV = true`.) Alle redigeringer i drawer opdaterer øjeblikkeligt (optimistisk) og gemmes i browserens localStorage. En bjælke i bunden viser antal ændringer og kan eksportere dem som JSON, så agenten kan skrive dem ind i books.json. Kun de fem familieejede felter kan redigeres.
 - Animationer: drawer slide-in 0.22s ease; fades 0.2s; spine-hover 0.16s ease; knap-hover translate + skyggevækst 0.1s.
 
 ## State Management

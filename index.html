@@ -83,6 +83,7 @@ main{flex:1;min-width:0}
 .card{background:var(--ivory);border:2px solid var(--ink);border-radius:16px;overflow-x:auto;box-shadow:5px 5px 0 var(--ink)}
 .tbl{min-width:880px}
 .tr{display:grid;grid-template-columns:14px minmax(210px,2.3fr) minmax(110px,1.1fr) 44px 74px 102px 100px 96px;gap:12px;align-items:center;padding:13px 18px}
+.tr.ro{grid-template-columns:14px minmax(230px,2.6fr) minmax(120px,1.2fr) 44px 74px 100px}
 .thead{padding:12px 18px;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--muted);border-bottom:2px solid var(--ink)}
 .trow{border-bottom:1px solid var(--row);cursor:pointer;transition:transform .1s}
 .trow:hover{background:#f6eeda;transform:translateX(4px)}
@@ -215,6 +216,11 @@ const SMETA={"læst":["Læst","#537d51"],"læser":["Læser nu",AC],"kø":["Vil l
 const OWNED=["status","readBy","rating","notes","loan"];
 const LSKEY="reolen-brugerfelter-v1";
 
+// Sæt til true for at åbne for redigering igen: status, rating, læst af, udlån og noter.
+// Så vender status-, læst af- og udlånsfacetterne, status/rating-kolonnerne i listen,
+// læsestatistikken og de redigerbare felter i detaljepanelet tilbage af sig selv.
+const INTERAKTIV=false;
+
 let S={books:[],residents:["Jacob","Marie","Alfred","Hugo"],locations:["Valby","Sommerhus"],updated:"",
   error:"",query:"",view:"reol",loc:"Alle",fGenres:[],fLangs:[],fStatus:[],fReadBy:[],loanedOnly:false,
   sort:"titel",selectedId:null,loanName:""};
@@ -286,16 +292,16 @@ function render(){
     const langs=[...new Set(all.map(b=>b.language))].filter(Boolean);
     const hasF=!!(toks.length||S.fGenres.length||S.fLangs.length||S.fStatus.length||S.fReadBy.length||S.loanedOnly);
     side.innerHTML=`
-      <div><div class="fh"><b style="background:#537d51;border-radius:3px;transform:rotate(8deg)"></b>STATUS</div>
-        <div class="chips">${Object.keys(SMETA).map(k=>chipHTML(SMETA[k][0],cnt(b=>b.status===k),S.fStatus.includes(k),"fStatus:"+k)).join("")}</div></div>
+      ${INTERAKTIV?`<div><div class="fh"><b style="background:#537d51;border-radius:3px;transform:rotate(8deg)"></b>STATUS</div>
+        <div class="chips">${Object.keys(SMETA).map(k=>chipHTML(SMETA[k][0],cnt(b=>b.status===k),S.fStatus.includes(k),"fStatus:"+k)).join("")}</div></div>`:""}
       <div><div class="fh"><b style="background:#c14b33;border-radius:99px"></b>GENRE</div>
         <div class="chips">${genres.map(x=>chipHTML(x.g,x.n,S.fGenres.includes(x.g),"fGenres:"+x.g)).join("")}</div></div>
       <div><div class="fh"><b style="background:#dda13d;border-radius:3px;transform:rotate(-10deg)"></b>SPROG</div>
         <div class="chips">${langs.map(l=>chipHTML(l,cnt(b=>b.language===l),S.fLangs.includes(l),"fLangs:"+l)).join("")}</div></div>
-      <div><div class="fh"><b style="background:#3f6c8e;border-radius:99px 99px 3px 3px"></b>LÆST AF</div>
+      ${INTERAKTIV?`<div><div class="fh"><b style="background:#3f6c8e;border-radius:99px 99px 3px 3px"></b>LÆST AF</div>
         <div class="chips">${S.residents.map(r=>chipHTML(r,cnt(b=>(b.readBy||[]).includes(r)),S.fReadBy.includes(r),"fReadBy:"+r)).join("")}</div></div>
       <div><div class="fh"><b style="background:#875a80;border-radius:3px;transform:rotate(14deg)"></b>UDLÅN</div>
-        <div class="chips">${chipHTML("Udlånt ude",cnt(b=>!!b.loan),S.loanedOnly,"loaned")}</div></div>
+        <div class="chips">${chipHTML("Udlånt ude",cnt(b=>!!b.loan),S.loanedOnly,"loaned")}</div></div>`:""}
       ${hasF?`<button class="linkbtn" data-act="reset">Nulstil filtre ✕</button>`:""}
       <div class="foot">Data: <code>books.json</code> · opdateret ${esc(fmtDate(S.updated))}<br>
         Skrives af AI-agenten ud fra fotos af hylderne — interfacet læser kun.</div>`;
@@ -319,8 +325,11 @@ function render(){
       <div class="shelf">${g.books.map(spineHTML).join("")}</div></div>`).join("");
     if(!groups.length) html+=emptyHTML();
   }else if(S.view==="liste"){
+    const head=INTERAKTIV
+      ? `<span></span><span>TITEL</span><span>GENRE</span><span>ÅR</span><span>SPROG</span><span>STATUS</span><span>LOKATION</span><span>RATING</span>`
+      : `<span></span><span>TITEL</span><span>GENRE</span><span>ÅR</span><span>SPROG</span><span>LOKATION</span>`;
     html+= sorted.length ? `<div class="card"><div class="tbl">
-      <div class="tr thead"><span></span><span>TITEL</span><span>GENRE</span><span>ÅR</span><span>SPROG</span><span>STATUS</span><span>LOKATION</span><span>RATING</span></div>
+      <div class="tr${INTERAKTIV?"":" ro"} thead">${head}</div>
       ${sorted.map(rowHTML).join("")}</div></div>` : emptyHTML();
   }else{
     html+=statsHTML();
@@ -347,16 +356,18 @@ function spineHTML(b){
 
 function rowHTML(b){
   const sm=SMETA[b.status]||SMETA["ulæst"];
-  return `<div class="tr trow" data-open="${b.id}">
-    <div class="tbar" style="background:${esc(b.color)}"></div>
+  const fælles=`<div class="tbar" style="background:${esc(b.color)}"></div>
     <div style="min-width:0"><div class="ttl">${esc(b.title)}</div><div class="sub">${esc((b.authors||[]).join(", "))}</div></div>
     <div class="cell">${esc((b.genres||[]).join(" · "))}</div>
     <div class="cell">${b.year||"–"}</div>
-    <div class="cell">${esc(b.language||"")}</div>
-    <div><span class="pill" style="color:${sm[1]};background:${sm[1]}1c;border-color:${sm[1]}77">${sm[0]}</span></div>
-    <div class="cell">${esc(b.location)}</div>
-    <div class="stars">${b.rating?"★".repeat(b.rating)+"☆".repeat(5-b.rating):""}${b.loan?`<em>→ ${esc(b.loan.to)}</em>`:""}</div>
-  </div>`;
+    <div class="cell">${esc(b.language||"")}</div>`;
+  return INTERAKTIV
+    ? `<div class="tr trow" data-open="${b.id}">${fælles}
+        <div><span class="pill" style="color:${sm[1]};background:${sm[1]}1c;border-color:${sm[1]}77">${sm[0]}</span></div>
+        <div class="cell">${esc(b.location)}</div>
+        <div class="stars">${b.rating?"★".repeat(b.rating)+"☆".repeat(5-b.rating):""}${b.loan?`<em>→ ${esc(b.loan.to)}</em>`:""}</div></div>`
+    : `<div class="tr ro trow" data-open="${b.id}">${fælles}
+        <div class="cell">${esc(b.location)}</div></div>`;
 }
 
 function emptyHTML(){
@@ -385,6 +396,15 @@ function statsHTML(){
   const ac={};
   all.filter(b=>b.status==="læst").forEach(b=>(b.authors||[]).forEach(a=>ac[a]=(ac[a]||0)+1));
   const top=Object.entries(ac).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  // uden de familieejede felter er læsestatistik tom — så vis det, data faktisk indeholder
+  const forlag=Object.entries(all.reduce((m,b)=>(b.publisher&&(m[b.publisher]=(m[b.publisher]||0)+1),m),{}))
+    .sort((a,b)=>b[1]-a[1]).slice(0,8).map(([label,count])=>({label,count}));
+  const fMax=forlag[0]?forlag[0].count:1;
+  const årtier=Object.entries(all.reduce((m,b)=>(b.year&&(m[Math.floor(b.year/10)*10]=(m[Math.floor(b.year/10)*10]||0)+1),m),{}))
+    .map(([d,n])=>({d:+d,n})).sort((a,b)=>a.d-b.d).filter(x=>x.n>0);
+  const åMax=årtier.reduce((m,x)=>Math.max(m,x.n),1);
+  const forfattere=Object.entries(all.reduce((m,b)=>((b.authors||[]).forEach(a=>m[a]=(m[a]||0)+1),m),{}))
+    .sort((a,b)=>b[1]-a[1]).slice(0,6);
   return `<div class="stats">
     <div class="scard dark"><div class="slabel">SAMLINGEN</div>
       <div class="big">${tot}</div>
@@ -393,12 +413,17 @@ function statsHTML(){
       <div style="display:flex;justify-content:space-between;font-size:12.5px;color:#c9bb9d;margin-top:8px;font-weight:600">
         <span>Valby · ${valby}</span><span>Sommerhus · ${tot-valby}</span></div></div>
 
-    <div class="scard"><div class="slabel">LÆST VS. ULÆST</div>
+    ${INTERAKTIV?`<div class="scard"><div class="slabel">LÆST VS. ULÆST</div>
       <div class="bar">${Object.keys(SMETA).map(k=>`<div style="width:${pct(readC(k),tot)};background:${SMETA[k][1]}"></div>`).join("")}</div>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
         ${Object.keys(SMETA).map(k=>`<div class="legend"><b style="background:${SMETA[k][1]}"></b>${SMETA[k][0]}<s>${readC(k)}</s></div>`).join("")}</div>
       <div style="font-size:12.5px;color:var(--muted);margin-top:14px;border-top:2px dashed var(--dash);padding-top:12px;font-weight:600">
-        ${readPages.toLocaleString("da-DK")} sider læst · ≈ ${Math.round(readPages/60)} timers læsning</div></div>
+        ${readPages.toLocaleString("da-DK")} sider læst · ≈ ${Math.round(readPages/60)} timers læsning</div></div>`
+    :`<div class="scard"><div class="slabel" style="margin-bottom:16px">FORLAG</div>
+      <div style="display:flex;flex-direction:column;gap:10px">${forlag.map((g,i)=>`
+        <div><div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--sec);margin-bottom:4px;font-weight:600">
+          <span>${esc(g.label)}</span><span style="font-family:Domine,serif;font-weight:700;color:var(--ink)">${g.count}</span></div>
+          <div class="track"><i style="width:${pct(g.count,fMax)};background:${PAL[(i+6)%PAL.length]}"></i></div></div>`).join("")}</div></div>`}
 
     <div class="scard"><div class="slabel" style="margin-bottom:16px">GENRER</div>
       <div style="display:flex;flex-direction:column;gap:10px">${genres.map((g,i)=>`
@@ -412,12 +437,20 @@ function statsHTML(){
           <span>${esc(g.label)}</span><span style="font-family:Domine,serif;font-weight:700;color:var(--ink)">${g.count}</span></div>
           <div class="track"><i style="width:${pct(g.count,lMax)};background:${PAL[(i+3)%PAL.length]}"></i></div></div>`).join("")}</div></div>
 
-    <div class="scard"><div class="slabel" style="margin-bottom:16px">MEST LÆSTE FORFATTERE</div>
-      ${top.length?`<div style="display:flex;flex-direction:column;gap:10px">${top.map(([n,c],i)=>`
+    <div class="scard"><div class="slabel" style="margin-bottom:16px">${INTERAKTIV?"MEST LÆSTE FORFATTERE":"FLEST BØGER PÅ HYLDEN"}</div>
+      ${(INTERAKTIV?top:forfattere).length?`<div style="display:flex;flex-direction:column;gap:10px">${(INTERAKTIV?top:forfattere).map(([n,c],i)=>`
         <div style="display:flex;align-items:baseline;gap:10px;font-size:13.5px">
           <span class="rank">${i+1}</span><span style="font-weight:600">${esc(n)}</span>
           <span style="margin-left:auto;font-size:12px;color:var(--muted)">${c}</span></div>`).join("")}</div>`
         :`<div style="font-size:13px;color:var(--muted)">Ingen bøger er markeret som læst endnu.</div>`}</div>
+
+    ${INTERAKTIV?"":`<div class="scard"><div class="slabel" style="margin-bottom:16px">UDGIVELSESÅRTIER</div>
+      <div style="display:flex;align-items:flex-end;gap:5px;height:120px">${årtier.map((x,i)=>`
+        <div title="${x.d}'erne · ${x.n} bøger" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px">
+          <div style="width:100%;height:${Math.max(3,Math.round(x.n/åMax*96))}px;background:${PAL[i%PAL.length]};border-radius:3px 3px 0 0"></div>
+          <span style="font-size:9px;color:var(--muted);font-weight:600">${String(x.d).slice(2)}</span></div>`).join("")}</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:12px;border-top:2px dashed var(--dash);padding-top:12px;font-weight:600">
+        ${årtier.length?`Ældste ${årtier[0].d}'erne · flest fra ${årtier.reduce((a,b)=>b.n>a.n?b:a).d}'erne`:"Ingen årstal registreret"}</div></div>`}
   </div>`;
 }
 
@@ -440,7 +473,7 @@ function renderDrawer(){
       <div style="font-size:14px;color:var(--sec);margin-top:5px;font-weight:600">${esc((b.authors||[]).join(", "))}</div>
       <div style="font-size:12.5px;color:var(--muted);margin-top:3px">${esc(meta)}</div>
 
-      <div class="dlabel">STATUS</div>
+      ${INTERAKTIV?`<div class="dlabel">STATUS</div>
       <div class="chips">${Object.keys(SMETA).map(k=>
         `<button class="chip${b.status===k?" on":""}" data-status="${k}" style="padding:6px 12px;font-weight:700">${SMETA[k][0]}</button>`).join("")}</div>
 
@@ -462,7 +495,7 @@ function renderDrawer(){
              <button class="btn" data-act="lend">Udlån</button></div>`}</div>
 
       <div class="dlabel">NOTER</div>
-      <textarea class="inp" id="notes" rows="3" placeholder="Fx hvor den kom fra, eller hvem der skal låne den næst">${esc(b.notes||"")}</textarea>
+      <textarea class="inp" id="notes" rows="3" placeholder="Fx hvor den kom fra, eller hvem der skal låne den næst">${esc(b.notes||"")}</textarea>`:""}
 
       ${b.description?`<div class="dlabel">BESKRIVELSE</div>
         <div style="font-size:13.5px;color:var(--sec);line-height:1.6">${esc(b.description)}</div>`:""}
@@ -481,7 +514,7 @@ function renderDrawer(){
 }
 
 function renderSaveBar(){
-  const n=Object.keys(EDITS).length;
+  const n=INTERAKTIV?Object.keys(EDITS).length:0;
   const bar=document.getElementById("savebar");
   bar.hidden=!n;
   document.body.style.paddingBottom=n?"58px":"0";
