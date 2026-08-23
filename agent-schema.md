@@ -79,6 +79,26 @@ Kilder med forudsigelig URL pr. ISBN, prøv i denne rækkefølge:
 
 Afvis altid svar under 4 KB eller mindre end 120×160 px — det er pladsholdere. Har bogen intet ISBN, må coveret findes manuelt på forlagets eller boghandlerens produktside.
 
+## Flerbindsværker og feltet `volumes` (revideret 2026-08-19)
+| Felt | Type | Kilde | Krav |
+|---|---|---|---|
+| volumes | int, default 1 | agent | antal fysiske bind ét og samme værk fylder |
+
+**Ét værk = én post, uanset hvor mange bind det fylder.** Sæt `volumes: N`, læg bindenes hyldepladser i `reviewNote`, og sum sidetallet.
+
+Afgørelsen er, om bindet er en bog i sig selv:
+
+| Situation | Resultat |
+|---|---|
+| Bindene har ingen egen titel — bare "bind 1, 2, 3" (*Tusind og en nat*, Shirers *Det tredje Riges storhed og fald*) | Én post, `volumes: N` |
+| Kassettesæt med ét fælles ISBN på alle bind (*Sigurd fortæller Danmarkshistorie*) | Én post, `volumes: N` |
+| Hvert bind har sin egen titel og sit eget ISBN og blev udgivet for sig (Yoko Tsuno, Taynikma, Solvej Balles *Om udregning af rumfang I-VII*) | Én post **pr. bind** |
+| Årlige udgaver af samme titel (*Guinness World Records 2019/2021/2023*) | Én post pr. årgang |
+
+Grænsetilfælde: Churchills *Den anden verdenskrig* er ét værk, men hvert bind har sin egen titel (*Deres stolteste stund*, *Den store alliance*). Står som selvstændige poster efter tabellen ovenfor — spørg Jacob, hvis det skal om.
+
+`volumes` er ikke det samme som `copies`: `volumes: 4` er ét værk i fire bind, `copies: 2` er to eksemplarer af den samme bog.
+
 ## Feltet `copies` (tilføjet 2026-08-19)
 | Felt | Type | Kilde | Krav |
 |---|---|---|---|
