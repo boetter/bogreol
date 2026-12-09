@@ -71,7 +71,7 @@ Kør det, hver gang der er kommet nye omslag eller hyldefotos. Kun nye og ændre
 
 Siden er én statisk fil uden byggetrin og uden afhængigheder.
 
-- **GitHub Pages:** *Settings → Pages → Deploy from a branch → main / (root)*. Så ligger den på `https://<bruger>.github.io/bogreol/`.
+- **Netlify:** siden ligger på https://bogreol.netlify.app. Netlify udgiver `main`, så en ændring er live, så snart den er merget. Hver pull request får sit eget preview-link, som Netlify skriver i pull requesten.
 - **Lokalt:** kør `python3 -m http.server` i mappen og gå til `http://localhost:8000`.
 - **Direkte fra Finder:** browseren må ikke hente `books.json` fra en fil, så siden beder én vælge filen. Så virker den med det samme.
 
