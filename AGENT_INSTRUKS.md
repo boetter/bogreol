@@ -13,6 +13,7 @@ Dette er den VIGTIGSTE instruks. Følg den præcist, hver gang Jacob giver dig e
    - `color`: den dominerende rygfarve som hex. Sampl fra rygfladens midttone. Ignorér highlights, skygger, prislabels og biblioteksklistermærker.
 3. **Slå hver bog op online** (Google Books / Open Library / bibliotek.dk / forlagets side) og udfyld resten af felterne i `agent-schema.md`: isbn, year, language, genres (1–2, på dansk), pages, publisher, description (1–2 sætninger på dansk), cover-URL.
 4. **Skriv til books.json**: append nye poster, opdatér `updated`. Validér at filen stadig er gyldig JSON.
+5. **Lav de små billeder**: kør `python3 tools/lav-miniaturer.py` fra reolens mappe, når der er kommet nye covers eller hyldefotos. Det laver `covers/mini/` og `hyldefotos/`, som siden viser på telefoner og i oversigter. Kun nye billeder laves om.
 
 ## Særlige tilfælde (fra virkelige fotos)
 - **Seriebind** (fx Solvej Balle: "Om udregning af rumfang I–VII"): én post PR. BIND, med bindnummer i titlen. Ens rygge er ikke dubletter.
