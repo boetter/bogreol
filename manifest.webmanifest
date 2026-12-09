@@ -1,0 +1,16 @@
+{
+  "name": "Reolen",
+  "short_name": "Reolen",
+  "description": "Familiens bogsamling – søg, find bogen på hylden og bliv inspireret.",
+  "lang": "da",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2e8d5",
+  "theme_color": "#f2e8d5",
+  "icons": [
+    { "src": "ikoner/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikoner/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikoner/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

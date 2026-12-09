@@ -1,6 +1,6 @@
 # Metadata-kontrakt: books.json
 
-Interfacet (`Reolen v2.dc.html`) læser kun `books.json`. AI-agenten skriver den. Ingen anden kobling.
+Interfacet (`index.html`) læser kun `books.json`. AI-agenten skriver den. Ingen anden kobling.
 
 ## Pipeline (foto → data)
 1. Modtag foto af reol + lokation ("Valby" / "Sommerhus").
@@ -54,7 +54,7 @@ Aftalt 2026-08-19. 1–2 genrer pr. bog, altid fra denne liste. Skal en ny genre
 | sourcePhoto | string, fx "IMG_5178" | agent | påkrævet ved fotoscanning — hvilket foto bogen blev aflæst fra |
 | shelfIndex | int | agent | bogens placering på hylden talt fra venstre, 1-indekseret |
 
-Felterne bruges til at genfinde en fysisk bog ved review. Interfacet ignorerer ukendte felter, så designet påvirkes ikke.
+Felterne bruges til at genfinde en fysisk bog ved review – og interfacet bruger dem til *Her står den*: hyldefotoet, bogens plads på det og nabobøgerne. Mangler de, viser siden kun lokationen. `sourcePhoto` skal være filnavnet uden endelse på et foto i `billeder/` (Valby) eller `sommerhus/`.
 
 ## Afgrænsning: hvad tælles med? (revideret 2026-08-19)
 Alt med en læselig ryg medtages — også rejseguider, bykort, museumskataloger, udstillingsguides, opslagsværker og leksika. De får en genre der beskriver hvad de er (`Rejse`, `Kunst`, `Historie`, `Sundhed` …).
@@ -84,7 +84,7 @@ Afvis altid svar under 4 KB eller mindre end 120×160 px — det er pladsholdere
 |---|---|---|---|
 | volumes | int, default 1 | agent | antal fysiske bind ét og samme værk fylder |
 
-**Ét værk = én post, uanset hvor mange bind det fylder.** Sæt `volumes: N`, læg bindenes hyldepladser i `reviewNote`, og sum sidetallet.
+**Ét værk = én post, uanset hvor mange bind det fylder.** Sæt `volumes: N`, læg bindenes hyldepladser i `reviewNote` (se *Hvor står de ekstra bind og eksemplarer?* nedenfor), og sum sidetallet.
 
 Afgørelsen er, om bindet er en bog i sig selv:
 
@@ -104,4 +104,12 @@ Grænsetilfælde: Churchills *Den anden verdenskrig* er ét værk, men hvert bin
 |---|---|---|---|
 | copies | int, default 1 | agent | antal fysiske eksemplarer af samme titel i reolen |
 
-Står der to eksemplarer af samme titel, oprettes ÉN post med `copies: 2`, og det ekstra eksemplars placering (og evt. afvigende udgave) beskrives i `reviewNote`. Interfacet ignorerer feltet.
+Står der to eksemplarer af samme titel, oprettes ÉN post med `copies: 2`, og det ekstra eksemplars placering (og evt. afvigende udgave) beskrives i `reviewNote`.
+
+### Hvor står de ekstra bind og eksemplarer?
+Interfacet læser pladserne ud af `reviewNote` for bøger med `volumes` eller `copies` over 1, så de ekstra rygge vises som "Et bind mere af …" / "Ekstra eksemplar af …" på hyldefotoet i stedet for som tomme pladser. Skriv pladserne sådan her:
+
+- På samme foto: `hylde nr. 30-33`, `hylde nr. 4 og 5` eller `hylde nr. 17` (samme nummerering som `shelfIndex`).
+- På et andet foto: `IMG_5235 nr. 1-8` – fotoets navn lige før `nr.`.
+
+Kun pladser, som ingen anden bog har, bliver brugt, og der gættes ikke: står pladsen ikke i noten, viser siden den bare som "ikke registreret".
